@@ -10,7 +10,12 @@ const jwt = require("jsonwebtoken");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, "data.json");
-const JWT_SECRET = process.env.JWT_SECRET || "dev-only-change-me";
+const isProduction = process.env.NODE_ENV === "production";
+const configuredJwtSecret = process.env.JWT_SECRET;
+if (isProduction && (!configuredJwtSecret || configuredJwtSecret.length < 32)) {
+  throw new Error("Production requires JWT_SECRET with at least 32 characters.");
+}
+const JWT_SECRET = configuredJwtSecret || "dev-only-change-me";
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
